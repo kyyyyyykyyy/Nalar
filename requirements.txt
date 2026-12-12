@@ -1,0 +1,38 @@
+# === PyTorch CUDA Index (Akselerasi GPU NVIDIA RTX) ===
+--extra-index-url https://download.pytorch.org/whl/cu124
+
+# === Core Deep Learning & Machine Learning ===
+torch
+transformers==4.47.1
+accelerate==1.2.1
+scikit-learn==1.6.0
+numpy==1.26.4
+pandas==2.2.3
+kaggle==1.6.17
+
+# === Backend API & Server (Ringan & Hemat RAM) ===
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+pydantic-settings==2.7.1
+python-multipart==0.0.20
+python-dotenv==1.0.1
+httpx==0.28.1
+
+# === Deterministic Math, Code AST & PDF Parser ===
+sympy==1.13.3
+tree-sitter==0.23.2
+tree-sitter-python==0.23.6
+pymupdf==1.25.1
+
+# === Embedded Storage & Vector DB (Tanpa Docker) ===
+lancedb==0.17.0
+pyarrow==18.1.0
+
+# === Visualisasi Grafik Evaluasi & Gap ===
+matplotlib==3.10.0
+seaborn==0.13.2
+
+# === Automated Testing ===
+pytest==8.3.4
+pytest-asyncio==0.25.0

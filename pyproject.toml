@@ -1,0 +1,23 @@
+[project]
+name = "nalar"
+version = "1.0.0"
+description = "Hybrid Local RTX Smart Router + Cloud Reasoning Studio"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "pydantic>=2.8.0",
+    "pydantic-settings>=2.4.0",
+    "python-dotenv>=1.0.1",
+    "python-multipart>=0.0.9",
+    "google-genai>=1.0.0",
+    "torch>=2.2.0",
+    "transformers>=4.44.0",
+    "lancedb>=0.13.0",
+    "sentence-transformers>=3.0.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nalar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg-main: #0f1012;
+      --bg-surface: #18191c;
+      --bg-surface-hover: #232529;
+      --text-primary: #e3e3e3;
+      --text-secondary: #9aa0a6;
+      --border-subtle: #2b2d31;
+    }
+
+    body {
+      background: radial-gradient(circle at 55% 15%, #191d2b 0%, #0f1012 55%, #0b0c0e 100%);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .gemini-gradient-text {
+      background: linear-gradient(90deg, #60a5fa 0%, #a78bfa 48%, #f472b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Efek 3D Card & Depth */
+    .card-3d {
+      background: linear-gradient(145deg, rgba(30, 32, 38, 0.92), rgba(20, 21, 25, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow:
+        0 14px 30px -10px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transform-style: preserve-3d;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .card-3d:hover {
+      transform: translateY(-4px) rotateX(2deg) rotateY(-2deg);
+      border-color: rgba(138, 180, 248, 0.35);
+      box-shadow:
+        0 20px 38px -12px rgba(66, 133, 244, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .dock-3d {
+      background: linear-gradient(180deg, rgba(30, 32, 37, 0.94), rgba(22, 23, 27, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        0 18px 40px -12px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    }
+
+    .prose { color: #e3e3e3; font-size: 0.96rem; line-height: 1.72; }
+    .prose p { margin-bottom: 0.9rem; }
+    .prose p:last-child { margin-bottom: 0; }
+    .prose h1, .prose h2, .prose h3 { color: #f1f3f4; font-weight: 600; margin-top: 1.35rem; margin-bottom: 0.55rem; }
+    .prose h2 { font-size: 1.15rem; }
+    .prose h3 { font-size: 1.02rem; }
+    .prose ul, .prose ol { margin: 0.6rem 0 1rem 1.35rem; list-style: revert; }
+    .prose li { margin-bottom: 0.35rem; }
+    .prose strong { color: #ffffff; font-weight: 600; }
+    .prose code:not(pre code) {
+      background: #25272c; color: #93c5fd; padding: 0.15rem 0.4rem;
+      border-radius: 0.375rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85em;
+    }
+    .prose pre {
+      background: #16181d; border: 1px solid #2b2e36; border-radius: 1rem; margin: 1rem 0; overflow: hidden;
+      box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.5);
+    }
+    .prose pre code {
+      display: block; padding: 1rem 1.15rem; overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; line-height: 1.6; background: transparent;
+    }
+    .prose table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+    .prose th, .prose td { border: 1px solid #2f3133; padding: 0.6rem 0.85rem; text-align: left; }
+    .prose th { background: #1e1f20; color: #f1f3f4; }
+    .prose blockquote { border-left: 3px solid #60a5fa; padding-left: 1rem; color: #bdc1c6; margin: 0.85rem 0; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #333537; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #474a4d; }
+
+    @keyframes pulse-dot {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .typing-dot { animation: pulse-dot 1.2s infinite ease-in-out; }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  </style>
+</head>
+<body class="h-screen flex overflow-hidden selection:bg-[#4285f4]/30 selection:text-white">
+
+  <!-- Sidebar Minimalis -->
+  <aside id="sidebar" class="w-72 bg-[#16171a]/95 backdrop-blur-md border-r border-white/5 flex flex-col justify-between transition-all duration-200 shrink-0 overflow-hidden z-20">
+    <div class="p-3 flex flex-col h-full overflow-hidden">
+      <div class="flex items-center justify-between mb-4 px-1">
+        <button onclick="toggleSidebar()" title="Sembunyikan menu" class="p-2.5 rounded-full hover:bg-[#25272c] text-[#c4c7c5] transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+
+      <button onclick="startNewSession()" class="flex items-center gap-3 px-4 py-2.5 rounded-full bg-[#23252a] hover:bg-[#2d3037] border border-white/5 text-sm font-medium text-[#e3e3e3] w-fit transition mb-4 shadow-md">
+        <svg class="w-4 h-4 text-[#8ab4f8]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>Percakapan baru</span>
+      </button>
+
+      <!-- Menu Fitur Cepat di Sidebar -->
+      <div class="space-y-1 mb-5">
+        <button onclick="openQuizModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-medium text-[#e3e3e3] bg-gradient-to-r from-[#4285f4]/15 to-[#9b72cb]/15 hover:from-[#4285f4]/25 hover:to-[#9b72cb]/25 border border-[#8ab4f8]/20 transition">
+          <svg class="w-4 h-4 text-[#8ab4f8]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Kuis Adaptif</span>
+        </button>
+
+        <button onclick="openStatsModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-medium text-[#c4c7c5] hover:bg-[#23252a] transition">
+          <svg class="w-4 h-4 text-[#c58af9]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span>Aktivitas & Evaluasi</span>
+        </button>
+      </div>
+
+      <div class="px-3 mb-2 text-xs font-medium text-[#9aa0a6]">Terbaru</div>
+      <div id="session-list" class="flex-1 overflow-y-auto space-y-0.5 pr-1"></div>
+    </div>
+  </aside>
+
+  <!-- Area Utama -->
+  <main class="flex-1 flex flex-col h-full relative overflow-hidden">
+    <!-- Kanvas 3D Ambient Latar Belakang -->
+    <canvas id="bg-3d-canvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-65"></canvas>
+
+    <!-- Header Atas -->
+    <header class="h-16 px-5 flex items-center justify-between shrink-0 z-10">
+      <div class="flex items-center gap-3">
+        <button id="open-sidebar-btn" onclick="toggleSidebar()" class="hidden p-2.5 rounded-full hover:bg-[#25272c] text-[#c4c7c5] transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <span class="text-lg font-semibold text-[#e3e3e3] tracking-tight">Nalar</span>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button onclick="openQuizModal()" class="px-3.5 py-1.5 rounded-full bg-[#1e2025]/90 hover:bg-[#282b32] border border-white/10 text-xs font-medium text-[#a8c7fa] transition flex items-center gap-1.5 shadow">
+          <span>✦ Kuis</span>
+        </button>
+
+        <label class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#1e2025]/90 hover:bg-[#282b32] border border-white/10 text-xs text-[#c4c7c5] cursor-pointer transition select-none">
+          <input id="use-memory" type="checkbox" checked class="accent-[#8ab4f8] rounded" />
+          <span>Memori Konteks</span>
+        </label>
+
+        <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-[#4285f4] to-[#d96570] flex items-center justify-center text-xs font-semibold text-white select-none shadow-lg">
+          A
+        </div>
+      </div>
+    </header>
+
+    <!-- Kontainer Obrolan -->
+    <div id="chat-box" class="flex-1 overflow-y-auto px-4 sm:px-8 pb-6 z-10">
+      <div id="welcome-screen" class="max-w-3xl mx-auto h-full flex flex-col justify-center pb-10">
+        <!-- Hero 3D Orb + Sapaan -->
+        <div class="flex flex-col sm:flex-row items-center sm:items-center gap-6 mb-8">
+          <div class="relative w-32 h-32 shrink-0 flex items-center justify-center">
+            <div class="absolute inset-2 rounded-full bg-gradient-to-tr from-[#4285f4]/30 via-[#9b72cb]/25 to-[#d96570]/30 blur-xl"></div>
+            <canvas id="hero-3d-orb" width="140" height="140" class="relative z-10"></canvas>
+          </div>
+          <div class="text-center sm:text-left">
+            <h1 class="text-4xl sm:text-5xl font-semibold tracking-tight mb-2">
+              <span class="gemini-gradient-text">Halo, Adzky</span>
+            </h1>
+            <p class="text-xl sm:text-2xl font-medium text-[#7b8088]">
+              Ada yang bisa dibantu hari ini?
+            </p>
+          </div>
+        </div>
+
+        <!-- Kartu Saran 3D -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5" style="perspective: 1000px;">
+          <button onclick="useSuggestion('Buatkan implementasi algoritma Dijkstra dalam Python beserta analisis kompleksitasnya.')"
+            class="card-3d text-left p-4 rounded-2xl flex flex-col justify-between h-32">
+            <span class="text-sm text-[#e3e3e3] leading-snug">Implementasi algoritma Dijkstra & analisis kompleksitas</span>
+            <span class="self-end px-2.5 py-1 rounded-full bg-[#111317] text-[#8ab4f8] text-xs font-medium">Kode</span>
+          </button>
+
+          <button onclick="useSuggestion('Selesaikan dan jelaskan langkah demi langkah integral tentu dari f(x) = 3x^2 + 4x - 2 pada batas 1 sampai 3.')"
+            class="card-3d text-left p-4 rounded-2xl flex flex-col justify-between h-32">
+            <span class="text-sm text-[#e3e3e3] leading-snug">Hitung integral tentu & pembuktian langkah demi langkah</span>
+            <span class="self-end px-2.5 py-1 rounded-full bg-[#111317] text-[#fdd663] text-xs font-medium">Matematika</span>
+          </button>
+
+          <button onclick="openQuizModal()"
+            class="card-3d text-left p-4 rounded-2xl flex flex-col justify-between h-32">
+            <span class="text-sm text-[#e3e3e3] leading-snug">Uji pemahaman dengan Kuis Adaptif interaktif otomatis</span>
+            <span class="self-end px-2.5 py-1 rounded-full bg-[#111317] text-[#c58af9] text-xs font-medium">Kuis 3D</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating 3D Prompt Box -->
+    <div class="px-4 sm:px-8 pb-4 pt-2 z-10">
+      <form id="prompt-form" class="max-w-3xl mx-auto">
+        <div id="drop-zone" class="dock-3d focus-within:border-[#8ab4f8]/40 rounded-3xl px-4 py-3 transition">
+          <div id="file-preview-bar" class="hidden mb-2.5 flex items-center gap-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#111317] border border-white/10 text-xs text-[#e3e3e3]">
+              <svg class="w-4 h-4 text-[#8ab4f8]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+              </svg>
+              <span id="file-preview-name" class="max-w-[260px] truncate font-medium"></span>
+              <button type="button" onclick="clearSelectedFile()" class="text-[#9aa0a6] hover:text-white ml-1" title="Hapus file">✕</button>
+            </div>
+          </div>
+
+          <div class="flex items-end gap-2">
+            <input id="file-input" type="file" class="hidden" />
+            <button
+              type="button"
+              onclick="document.getElementById('file-input').click()"
+              title="Lampirkan file (DOCX, PDF, XLSX, Gambar, Kode, ZIP)"
+              class="p-2.5 rounded-full hover:bg-white/10 text-[#c4c7c5] hover:text-white transition shrink-0"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+            </button>
+
+            <textarea
+              id="prompt-input"
+              rows="1"
+              placeholder="Minta Nalar atau seret file ke sini..."
+              class="flex-1 bg-transparent text-[15px] text-[#e3e3e3] placeholder-[#9aa0a6] focus:outline-none resize-none max-h-44 py-1.5 leading-relaxed"
+            ></textarea>
+
+            <button
+              id="send-btn"
+              type="submit"
+              title="Kirim pesan"
+              class="p-2.5 rounded-full bg-gradient-to-tr from-[#e3e3e3] to-white hover:scale-105 disabled:opacity-30 disabled:hover:scale-100 text-[#131314] transition shrink-0 shadow-md"
+            >
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <p class="text-center text-[11px] text-[#9aa0a6] mt-2">
+          Nalar dapat membuat kesalahan, jadi periksa kembali responsnya.
+        </p>
+      </form>
+    </div>
+  </main>
+
+  <!-- MODAL KUIS ADAPTIF -->
+  <div id="quiz-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="dock-3d w-full max-w-2xl rounded-3xl p-6 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between pb-4 border-b border-white/10">
+        <div>
+          <h2 class="text-lg font-semibold text-white">Kuis Adaptif Nalar</h2>
+          <p class="text-xs text-[#9aa0a6]">Uji pemahaman otomatis berdasarkan topik atau sesi obrolan aktif</p>
+        </div>
+        <button onclick="closeQuizModal()" class="p-2 rounded-full hover:bg-white/10 text-[#9aa0a6] hover:text-white">✕</button>
+      </div>
+
+      <!-- Form Pengaturan Kuis -->
+      <div id="quiz-setup" class="py-4 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-[#c4c7c5] mb-1.5">Topik Materi Kuis</label>
+          <input id="quiz-topic" type="text" placeholder="Contoh: Dynamic Programming, Integral Tentu, atau Computer Vision"
+            class="w-full bg-[#111317] border border-white/10 focus:border-[#8ab4f8] focus:outline-none rounded-xl px-4 py-2.5 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-[#c4c7c5] mb-1.5">Jumlah Soal</label>
+            <select id="quiz-count" class="w-full bg-[#111317] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white">
+              <option value="3">3 Soal</option>
+              <option value="5" selected>5 Soal</option>
+              <option value="10">10 Soal</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#c4c7c5] mb-1.5">Tingkat Kesulitan</label>
+            <select id="quiz-diff" class="w-full bg-[#111317] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white">
+              <option value="dasar">Dasar</option>
+              <option value="menengah" selected>Menengah</option>
+              <option value="lanjut">Lanjut</option>
+            </select>
+          </div>
+        </div>
+        <button id="start-quiz-btn" onclick="generateInteractiveQuiz()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#4285f4] to-[#9b72cb] hover:opacity-95 text-white font-semibold text-sm transition shadow-lg">
+          Mulai Buat Kuis
+        </button>
+      </div>
+
+      <!-- Area Soal Interaktif -->
+      <div id="quiz-body" class="hidden flex-1 overflow-y-auto py-4 space-y-5 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL AKTIVITAS & EVALUASI -->
+  <div id="stats-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="dock-3d w-full max-w-xl rounded-3xl p-6 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-4 border-b border-white/10">
+        <h2 class="text-lg font-semibold text-white">Aktivitas & Evaluasi Respons</h2>
+        <button onclick="closeStatsModal()" class="p-2 rounded-full hover:bg-white/10 text-[#9aa0a6] hover:text-white">✕</button>
+      </div>
+      <div id="stats-content" class="py-4 overflow-y-auto space-y-4 text-sm text-[#e3e3e3]">
+        Memuat data...
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let activeSessionId = null;
+    let sidebarOpen = true;
+    let selectedFile = null;
+    let isThinking = false;
+
+    /* ==================== ENGINE 3D (THREE.JS) ==================== */
+    function init3DScene() {
+      if (typeof THREE === "undefined") return;
+
+      // 1. Latar Partikel 3D Melayang
+      const bgCanvas = document.getElementById("bg-3d-canvas");
+      const bgRenderer = new THREE.WebGLRenderer({ canvas: bgCanvas, alpha: true, antialias: true });
+      bgRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      bgRenderer.setSize(bgCanvas.clientWidth, bgCanvas.clientHeight);
+
+      const bgScene = new THREE.Scene();
+      const bgCamera = new THREE.PerspectiveCamera(60, bgCanvas.clientWidth / bgCanvas.clientHeight, 0.1, 100);
+      bgCamera.position.z = 18;
+
+      const particleCount = 140;
+      const positions = new Float32Array(particleCount * 3);
+      for (let i = 0; i < particleCount * 3; i += 3) {
+        positions[i] = (Math.random() - 0.5) * 36;
+        positions[i + 1] = (Math.random() - 0.5) * 24;
+        positions[i + 2] = (Math.random() - 0.5) * 18;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      const pMat = new THREE.PointsMaterial({ color: 0x8ab4f8, size: 0.11, transparent: true, opacity: 0.55 });
+      const particles = new THREE.Points(pGeo, pMat);
+      bgScene.add(particles);
+
+      // 2. Hero 3D Neural Core Orb
+      const orbCanvas = document.getElementById("hero-3d-orb");
+      let orbRenderer = null, orbScene = null, orbCamera = null, outerMesh = null, innerMesh = null, ringMesh = null;
+
+      if (orbCanvas) {
+        orbRenderer = new THREE.WebGLRenderer({ canvas: orbCanvas, alpha: true, antialias: true });
+        orbRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        orbRenderer.setSize(140, 140);
+
+        orbScene = new THREE.Scene();
+        orbCamera = new THREE.PerspectiveCamera(45, 1, 0.1, 50);
+        orbCamera.position.z = 4.2;
+
+        const outerGeo = new THREE.IcosahedronGeometry(1.18, 1);
+        const outerMat = new THREE.MeshBasicMaterial({
+          color: 0x60a5fa,
+          wireframe: true,
+          transparent: true,
+          opacity: 0.55
+        });
+        outerMesh = new THREE.Mesh(outerGeo, outerMat);
+        orbScene.add(outerMesh);
+
+        const innerGeo = new THREE.OctahedronGeometry(0.68, 0);
+        const innerMat = new THREE.MeshNormalMaterial({ wireframe: false });
+        innerMesh = new THREE.Mesh(innerGeo, innerMat);
+        orbScene.add(innerMesh);
+
+        const ringGeo = new THREE.TorusGeometry(1.52, 0.02, 12, 64);
+        const ringMat = new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.65 });
+        ringMesh = new THREE.Mesh(ringGeo, ringMat);
+        ringMesh.rotation.x = 1.1;
+        orbScene.add(ringMesh);
+      }
+
+      let mouseX = 0, mouseY = 0;
+      window.addEventListener("mousemove", e => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+
+      window.addEventListener("resize", () => {
+        if (!bgCanvas.parentElement) return;
+        const w = bgCanvas.parentElement.clientWidth;
+        const h = bgCanvas.parentElement.clientHeight;
+        bgRenderer.setSize(w, h);
+        bgCamera.aspect = w / h;
+        bgCamera.updateProjectionMatrix();
+      });
+
+      function animate3D() {
+        requestAnimationFrame(animate3D);
+        const speedBoost = isThinking ? 3.2 : 1.0;
+
+        particles.rotation.y += 0.0008 * speedBoost;
+        particles.rotation.x += (mouseY * 0.05 - particles.rotation.x) * 0.03;
+        bgRenderer.render(bgScene, bgCamera);
+
+        if (orbRenderer && document.getElementById("hero-3d-orb")) {
+          outerMesh.rotation.y += 0.01 * speedBoost;
+          outerMesh.rotation.x += 0.006 * speedBoost;
+          innerMesh.rotation.y -= 0.018 * speedBoost;
+          innerMesh.rotation.z += 0.012 * speedBoost;
+          ringMesh.rotation.z += 0.015 * speedBoost;
+          orbScene.rotation.y += (mouseX * 0.45 - orbScene.rotation.y) * 0.08;
+          orbScene.rotation.x += (mouseY * 0.45 - orbScene.rotation.x) * 0.08;
+          orbRenderer.render(orbScene, orbCamera);
+        }
+      }
+      animate3D();
+    }
+
+    /* ==================== LOGIKA CHAT & FILE ==================== */
+    const SPARKLE_SVG = `
+      <svg class="w-6 h-6 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none">
+        <defs>
+          <linearGradient id="gemGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#4285f4"/>
+            <stop offset="50%" stop-color="#9b72cb"/>
+            <stop offset="100%" stop-color="#d96570"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#gemGrad)" d="M12 2C12 7.52 16.48 12 22 12C16.48 12 12 16.48 12 22C12 16.48 7.52 12 2 12C7.52 12 12 7.52 12 2Z"/>
+      </svg>`;
+
+    function attachFile(file) {
+      if (!file) return;
+      selectedFile = file;
+      document.getElementById("file-preview-name").textContent = file.name;
+      document.getElementById("file-preview-bar").classList.remove("hidden");
+    }
+
+    const fileInput = document.getElementById("file-input");
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files && fileInput.files[0]) attachFile(fileInput.files[0]);
+    });
+
+    const dropZone = document.getElementById("drop-zone");
+    dropZone.addEventListener("dragover", e => {
+      e.preventDefault();
+      dropZone.classList.add("border-[#8ab4f8]");
+    });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("border-[#8ab4f8]"));
+    dropZone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropZone.classList.remove("border-[#8ab4f8]");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) attachFile(e.dataTransfer.files[0]);
+    });
+
+    function clearSelectedFile() {
+      selectedFile = null;
+      fileInput.value = "";
+      document.getElementById("file-preview-bar").classList.add("hidden");
+    }
+
+    function toggleSidebar() {
+      const sb = document.getElementById("sidebar");
+      const openBtn = document.getElementById("open-sidebar-btn");
+      sidebarOpen = !sidebarOpen;
+      if (sidebarOpen) {
+        sb.classList.remove("w-0", "opacity-0");
+        sb.classList.add("w-72");
+        openBtn.classList.add("hidden");
+      } else {
+        sb.classList.remove("w-72");
+        sb.classList.add("w-0", "opacity-0");
+        openBtn.classList.remove("hidden");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function useSuggestion(text) {
+      const input = document.getElementById("prompt-input");
+      input.value = text;
+      autoResizeTextarea(input);
+      document.getElementById("prompt-form").requestSubmit();
+    }
+
+    function autoResizeTextarea(el) {
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 176) + "px";
+    }
+
+    function enhanceCodeBlocks(container) {
+      container.querySelectorAll("pre").forEach(pre => {
+        if (pre.dataset.enhanced === "true") return;
+        const codeEl = pre.querySelector("code");
+        if (!codeEl) return;
+        pre.dataset.enhanced = "true";
+        hljs.highlightElement(codeEl);
+
+        const langClass = Array.from(codeEl.classList).find(c => c.startsWith("language-"));
+        const langName = langClass ? langClass.replace("language-", "") : "code";
+
+        const header = document.createElement("div");
+        header.className = "flex items-center justify-between px-4 py-2 bg-[#23262e] text-xs text-[#9aa0a6] border-b border-white/5";
+        header.innerHTML = `
+          <span class="font-mono lowercase">${escapeHtml(langName)}</span>
+          <button type="button" class="copy-code-btn flex items-center gap-1.5 hover:text-white transition">
+            <span>Salin kode</span>
+          </button>`;
+
+        header.querySelector(".copy-code-btn").addEventListener("click", async e => {
+          await navigator.clipboard.writeText(codeEl.innerText);
+          const span = e.currentTarget.querySelector("span");
+          span.textContent = "Tersalin!";
+          setTimeout(() => (span.textContent = "Salin kode"), 1800);
+        });
+
+        pre.insertBefore(header, codeEl);
+      });
+    }
+
+    async function sendFeedback(btn, messageId, sessionId, rating) {
+      if (!messageId || !sessionId) return;
+      try {
+        await fetch("/api/v1/feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message_id: messageId, session_id: sessionId, rating })
+        });
+        const parent = btn.parentElement;
+        parent.querySelectorAll(".fb-btn").forEach(b => b.classList.remove("text-[#8ab4f8]", "text-[#f28b82]"));
+        btn.classList.add(rating === 1 ? "text-[#8ab4f8]" : "text-[#f28b82]");
+      } catch (err) {
+        console.error("Gagal mengirim feedback:", err);
+      }
+    }
+
+    function attachActionToolbar(container, rawText, messageId, sessionId) {
+      const existing = container.querySelector(".action-toolbar");
+      if (existing) existing.remove();
+
+      const bar = document.createElement("div");
+      bar.className = "action-toolbar flex items-center gap-1 mt-3 text-[#9aa0a6]";
+      bar.innerHTML = `
+        <button type="button" title="Respons bagus" class="fb-btn p-1.5 rounded-full hover:bg-white/10 hover:text-white transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3" />
+          </svg>
+        </button>
+        <button type="button" title="Perlu perbaikan" class="fb-btn p-1.5 rounded-full hover:bg-white/10 hover:text-white transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 15v4a3 3 0 003 3l4-9V2H5.72a2 2 0 00-2 1.7l-1.38 9a2 2 0 002 2.3zm7-13h3a2 2 0 012 2v7a2 2 0 01-2 2h-3" />
+          </svg>
+        </button>
+        <button type="button" title="Salin respons" class="copy-resp-btn p-1.5 rounded-full hover:bg-white/10 hover:text-white transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+          </svg>
+        </button>`;
+
+      const [upBtn, downBtn, copyBtn] = bar.querySelectorAll("button");
+      upBtn.addEventListener("click", () => sendFeedback(upBtn, messageId, sessionId, 1));
+      downBtn.addEventListener("click", () => sendFeedback(downBtn, messageId, sessionId, -1));
+      copyBtn.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(rawText);
+        copyBtn.classList.add("text-emerald-400");
+        setTimeout(() => copyBtn.classList.remove("text-emerald-400"), 1500);
+      });
+
+      container.appendChild(bar);
+    }
+
+    function renderRichContent(container, markdownText, finalize = false, meta = null) {
+      container.innerHTML = marked.parse(markdownText || "");
+      if (finalize) {
+        enhanceCodeBlocks(container);
+        if (window.renderMathInElement) {
+          renderMathInElement(container, {
+            delimiters: [
+              { left: "$$", right: "$$", display: true },
+              { left: "$", right: "$", display: false }
+            ]
+          });
+        }
+        if (meta && meta.message_id) {
+          attachActionToolbar(container, markdownText, meta.message_id, meta.session_id || activeSessionId);
+        }
+      }
+    }
+
+    function appendMessage(role, content, meta = null) {
+      const chatBox = document.getElementById("chat-box");
+      const welcome = document.getElementById("welcome-screen");
+      if (welcome) welcome.remove();
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "max-w-3xl mx-auto mb-7";
+
+      if (role === "user") {
+        wrapper.innerHTML = `<div class="flex justify-end"><div class="bg-[#23252a] border border-white/5 text-[#e3e3e3] px-5 py-3.5 rounded-3xl rounded-tr-md max-w-[82%] text-[15px] leading-relaxed whitespace-pre-wrap shadow-md">${escapeHtml(content)}</div></div>`;
+        chatBox.appendChild(wrapper);
+        chatBox.scrollTop = chatBox.scrollHeight;
+        return null;
+      } else {
+        wrapper.innerHTML = `<div class="flex items-start gap-4">${SPARKLE_SVG}<div class="flex-1 min-w-0"><div class="prose max-w-none"></div></div></div>`;
+        const proseEl = wrapper.querySelector(".prose");
+        renderRichContent(proseEl, content, true, meta);
+        chatBox.appendChild(wrapper);
+        chatBox.scrollTop = chatBox.scrollHeight;
+        return proseEl;
+      }
+    }
+
+    function createStreamingBubble() {
+      const chatBox = document.getElementById("chat-box");
+      const welcome = document.getElementById("welcome-screen");
+      if (welcome) welcome.remove();
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "max-w-3xl mx-auto mb-7";
+      wrapper.innerHTML = `
+        <div class="flex items-start gap-4">
+          ${SPARKLE_SVG}
+          <div class="flex-1 min-w-0">
+            <div class="prose max-w-none">
+              <div class="flex items-center gap-1.5 py-2">
+                <span class="w-2 h-2 rounded-full bg-[#8ab4f8] typing-dot"></span>
+                <span class="w-2 h-2 rounded-full bg-[#c58af9] typing-dot"></span>
+                <span class="w-2 h-2 rounded-full bg-[#f28b82] typing-dot"></span>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      chatBox.appendChild(wrapper);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return wrapper.querySelector(".prose");
+    }
+
+    async function loadSessions() {
+      try {
+        const sRes = await fetch("/api/v1/sessions");
+        const sessions = await sRes.json();
+        const listEl = document.getElementById("session-list");
+        listEl.innerHTML = sessions.map(s => `
+          <button onclick="openSession('${s.session_id}')"
+            class="w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-full text-xs truncate transition ${
+              s.session_id === activeSessionId
+                ? "bg-[#004a77]/60 text-[#c2e7ff] font-medium"
+                : "text-[#c4c7c5] hover:bg-white/5"
+            }">
+            <svg class="w-3.5 h-3.5 shrink-0 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+            <span class="truncate">${escapeHtml(s.title)}</span>
+          </button>
+        `).join("");
+      } catch (err) {
+        console.error("Gagal memuat sesi:", err);
+      }
+    }
+
+    async function openSession(sessionId) {
+      activeSessionId = sessionId;
+      const res = await fetch(`/api/v1/sessions/${sessionId}/history`);
+      const messages = await res.json();
+      const chatBox = document.getElementById("chat-box");
+      chatBox.innerHTML = "";
+      messages.forEach(m => appendMessage(m.role, m.content, m.role === "assistant" ? { ...m, session_id: sessionId } : null));
+      loadSessions();
+    }
+
+    function startNewSession() {
+      window.location.reload();
+    }
+
+    /* ==================== KUIS ADAPTIF INTERAKTIF ==================== */
+    function openQuizModal() {
+      document.getElementById("quiz-modal").classList.remove("hidden");
+      document.getElementById("quiz-setup").classList.remove("hidden");
+      document.getElementById("quiz-body").classList.add("hidden");
+    }
+
+    function closeQuizModal() {
+      document.getElementById("quiz-modal").classList.add("hidden");
+    }
+
+    async function generateInteractiveQuiz() {
+      const topicInput = document.getElementById("quiz-topic");
+      const topic = topicInput.value.trim() || (activeSessionId ? "Materi dari sesi percakapan aktif" : "Algoritma dan Struktur Data");
+      const numQuestions = parseInt(document.getElementById("quiz-count").value, 10);
+      const difficulty = document.getElementById("quiz-diff").value;
+      const btn = document.getElementById("start-quiz-btn");
+
+      btn.disabled = true;
+      btn.textContent = "Menyusun soal kuis...";
+
+      try {
+        const res = await fetch("/api/v1/quiz/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            topic,
+            num_questions: numQuestions,
+            difficulty,
+            session_id: activeSessionId
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Gagal membuat kuis");
+
+        renderQuizQuestions(data.quiz);
+      } catch (err) {
+        alert("Gagal membuat kuis: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Mulai Buat Kuis";
+      }
+    }
+
+    function renderQuizQuestions(quizData) {
+      document.getElementById("quiz-setup").classList.add("hidden");
+      const bodyEl = document.getElementById("quiz-body");
+      bodyEl.classList.remove("hidden");
+
+      const questions = quizData.questions || [];
+      bodyEl.innerHTML = `
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium text-[#8ab4f8]">Topik: ${escapeHtml(quizData.topic || "")}</span>
+          <span id="quiz-score-badge" class="text-xs px-3 py-1 rounded-full bg-white/10 text-white">0 / ${questions.length} terjawab</span>
+        </div>
+        <div id="quiz-questions-list" class="space-y-4"></div>
+        <button onclick="openQuizModal()" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-medium text-white transition">
+          Buat Kuis Topik Lain
+        </button>`;
+
+      const listContainer = document.getElementById("quiz-questions-list");
+      let answeredCount = 0;
+      let correctCount = 0;
+
+      questions.forEach((q, idx) => {
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-2xl bg-[#13151a] border border-white/10 space-y-3";
+        const optsHtml = Object.entries(q.options || {}).map(([key, val]) => `
+          <button type="button" data-opt="${key}"
+            class="quiz-opt-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-[#1c1f26] hover:bg-[#262a34] border border-white/5 text-xs text-[#e3e3e3] transition flex items-start gap-2.5">
+            <span class="font-bold text-[#8ab4f8]">${escapeHtml(key)}.</span>
+            <span>${escapeHtml(val)}</span>
+          </button>`).join("");
+
+        card.innerHTML = `
+          <p class="text-sm font-medium text-white">${idx + 1}. ${escapeHtml(q.question)}</p>
+          <div class="space-y-2">${optsHtml}</div>
+          <div class="quiz-exp hidden text-xs p-3 rounded-xl bg-white/5 text-[#c4c7c5] leading-relaxed"></div>`;
+
+        card.querySelectorAll(".quiz-opt-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (card.dataset.answered === "true") return;
+            card.dataset.answered = "true";
+            answeredCount++;
+
+            const chosen = btn.dataset.opt;
+            const correct = q.correct_answer;
+            if (chosen === correct) {
+              correctCount++;
+              btn.classList.add("border-emerald-500", "bg-emerald-500/20", "text-emerald-200");
+            } else {
+              btn.classList.add("border-rose-500", "bg-rose-500/20", "text-rose-200");
+              const rightBtn = card.querySelector(`[data-opt="${correct}"]`);
+              if (rightBtn) rightBtn.classList.add("border-emerald-500", "bg-emerald-500/15");
+            }
+
+            const expEl = card.querySelector(".quiz-exp");
+            expEl.innerHTML = `<strong class="text-white">Pembahasan (${escapeHtml(correct)}):</strong> ${escapeHtml(q.explanation || "")}`;
+            expEl.classList.remove("hidden");
+
+            document.getElementById("quiz-score-badge").textContent =
+              `Skor: ${correctCount}/${questions.length} (${answeredCount} terjawab)`;
+          });
+        });
+
+        listContainer.appendChild(card);
+      });
+    }
+
+    /* ==================== MODAL AKTIVITAS & EVALUASI ==================== */
+    async function openStatsModal() {
+      const modal = document.getElementById("stats-modal");
+      const contentEl = document.getElementById("stats-content");
+      modal.classList.remove("hidden");
+      contentEl.innerHTML = "Memuat ringkasan aktivitas...";
+
+      try {
+        const [mRes, fRes] = await Promise.all([
+          fetch("/api/v1/metrics"),
+          fetch("/api/v1/feedback/export?limit=10")
+        ]);
+        const metrics = await mRes.json();
+        const feedbacks = await fRes.json();
+
+        const likes = feedbacks.filter(f => f.rating === 1).length;
+        const dislikes = feedbacks.filter(f => f.rating === -1).length;
+
+        contentEl.innerHTML = `
+          <div class="grid grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-2xl bg-[#13151a] border border-white/10 text-center">
+              <div class="text-xl font-bold text-white">${metrics.total_responses}</div>
+              <div class="text-xs text-[#9aa0a6]">Total Jawaban</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#13151a] border border-white/10 text-center">
+              <div class="text-xl font-bold text-[#8ab4f8]">${likes}</div>
+              <div class="text-xs text-[#9aa0a6]">Respons Disukai</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#13151a] border border-white/10 text-center">
+              <div class="text-xl font-bold text-[#f28b82]">${dislikes}</div>
+              <div class="text-xs text-[#9aa0a6]">Perlu Perbaikan</div>
+            </div>
+          </div>
+          <div class="text-xs font-medium text-[#9aa0a6] pt-2">Riwayat Penilaian Terbaru</div>
+          <div class="space-y-2">
+            ${feedbacks.length ? feedbacks.map(f => `
+              <div class="p-3 rounded-xl bg-[#13151a] border border-white/5 flex items-center justify-between gap-3">
+                <span class="text-xs text-[#c4c7c5] truncate">${escapeHtml((f.assistant_answer || "").slice(0, 95))}...</span>
+                <span class="text-xs font-semibold shrink-0 ${f.rating === 1 ? "text-[#8ab4f8]" : "text-[#f28b82]"}">
+                  ${f.rating === 1 ? "👍 Bagus" : "👎 Kurang"}
+                </span>
+              </div>
+            `).join("") : '<p class="text-xs text-[#9aa0a6]">Belum ada penilaian. Klik ikon jempol di bawah jawaban Nalar untuk mulai mencatat evaluasi.</p>'}
+          </div>`;
+      } catch (err) {
+        contentEl.innerHTML = `<p class="text-xs text-rose-400">Gagal memuat data aktivitas.</p>`;
+      }
+    }
+
+    function closeStatsModal() {
+      document.getElementById("stats-modal").classList.add("hidden");
+    }
+
+    /* ==================== SUBMIT STREAMING CHAT ==================== */
+    const promptInput = document.getElementById("prompt-input");
+    promptInput.addEventListener("input", () => autoResizeTextarea(promptInput));
+    promptInput.addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById("prompt-form").requestSubmit();
+      }
+    });
+
+    document.getElementById("prompt-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const btn = document.getElementById("send-btn");
+      const rawPrompt = promptInput.value.trim();
+      if (!rawPrompt && !selectedFile) return;
+
+      const fileToSend = selectedFile;
+      const prompt = rawPrompt || "Analisis dan jelaskan isi file yang dilampirkan ini.";
+      const displayMsg = fileToSend ? `📎 ${fileToSend.name}\n${prompt}` : prompt;
+
+      promptInput.value = "";
+      promptInput.style.height = "auto";
+      clearSelectedFile();
+      btn.disabled = true;
+      isThinking = true;
+
+      appendMessage("user", displayMsg);
+      const proseEl = createStreamingBubble();
+      const chatBox = document.getElementById("chat-box");
+      let accumulatedText = "";
+
+      try {
+        let res;
+        if (fileToSend) {
+          const formData = new FormData();
+          formData.append("prompt", prompt);
+          if (activeSessionId) formData.append("session_id", activeSessionId);
+          formData.append("use_memory", document.getElementById("use-memory").checked);
+          formData.append("file", fileToSend);
+
+          res = await fetch("/api/v1/analyze/stream-upload", {
+            method: "POST",
+            body: formData
+          });
+        } else {
+          res = await fetch("/api/v1/analyze/stream", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              prompt,
+              session_id: activeSessionId,
+              use_memory: document.getElementById("use-memory").checked
+            })
+          });
+        }
+
+        if (!res.ok || !res.body) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.detail || "Gagal memproses permintaan");
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n\n");
+          buffer = lines.pop() || "";
+
+          for (const line of lines) {
+            if (!line.startsWith("data: ")) continue;
+            const payload = JSON.parse(line.slice(6));
+
+            if (payload.type === "session") {
+              activeSessionId = payload.session_id;
+            } else if (payload.type === "chunk") {
+              accumulatedText += payload.text;
+              renderRichContent(proseEl, accumulatedText, false);
+              chatBox.scrollTop = chatBox.scrollHeight;
+            } else if (payload.type === "done") {
+              renderRichContent(proseEl, accumulatedText, true, {
+                message_id: payload.message_id,
+                session_id: payload.session_id
+              });
+              loadSessions();
+            } else if (payload.type === "error") {
+              throw new Error(payload.detail);
+            }
+          }
+        }
+      } catch (err) {
+        renderRichContent(proseEl, `Maaf, terjadi kendala: ${err.message}`, true);
+      } finally {
+        isThinking = false;
+        btn.disabled = false;
+        promptInput.focus();
+      }
+    });
+
+    init3DScene();
+    loadSessions();
+  </script>
+</body>
+</html>

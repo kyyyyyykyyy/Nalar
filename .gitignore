@@ -1,0 +1,84 @@
+# === Environment & API Credentials (WAJIB RAHASIA) ===
+.env
+.env.*
+!.env.example
+kaggle.json
+credentials.json
+service_account*.json
+*.pem
+*.key
+*.secret
+
+# === Python Bytecode & Cache ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.cache/
+*.egg-info/
+dist/
+build/
+
+# === Virtual Environments ===
+.venv/
+venv/
+env/
+ENV/
+
+# === Datasets, Model Weights & Evaluation Artifacts ===
+ml_lab/datasets/*
+!ml_lab/datasets/raw/
+!ml_lab/datasets/processed/
+ml_lab/datasets/raw/*
+!ml_lab/datasets/raw/.gitkeep
+ml_lab/datasets/processed/*
+!ml_lab/datasets/processed/.gitkeep
+
+ml_lab/artifacts/*
+!ml_lab/artifacts/models/
+!ml_lab/artifacts/plots/
+ml_lab/artifacts/models/*
+!ml_lab/artifacts/models/.gitkeep
+ml_lab/artifacts/plots/*
+!ml_lab/artifacts/plots/.gitkeep
+
+*.csv
+*.parquet
+*.zip
+*.tar.gz
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.bin
+*.h5
+*.ckpt
+
+# === Embedded SQLite & LanceDB Storage ===
+storage/data/*
+!storage/data/.gitkeep
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.lance/
+
+# === Frontend (Node & Vite Build) ===
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+yarn-error.log*
+
+# === OS & IDE Files ===
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/settings.json
+.idea/
+*.log
